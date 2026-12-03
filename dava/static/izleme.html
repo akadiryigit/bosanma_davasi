@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>İzleme — Dava Asistanı</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/izleme.css">
+</head>
+<body class="mon viz-root">
+  <header class="mon-head">
+    <a href="/" class="link">← Uygulamaya dön</a>
+    <h1>İzleme ve maliyet</h1>
+    <span class="muted small">Yalnızca yönetici görür · tutarlar liste fiyatından tahmindir, kesin tutar OpenAI panelindedir · saatler UTC</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="genel" role="tab">Genel bakış</button>
+    <button class="tab" data-tab="istekler" role="tab">AI istekleri</button>
+    <button class="tab" data-tab="erisim" role="tab">Erişim kaydı</button>
+    <button class="tab" data-tab="sistem" role="tab">Sistem</button>
+  </nav>
+
+  <!-- ================= overview ================= -->
+  <section id="tab-genel" class="tab-body">
+    <div class="filters">
+      <div class="seg" id="period" role="group" aria-label="Dönem">
+        <button data-p="today">Bugün</button><button data-p="week">Son 7 gün</button><button data-p="month" class="on">Bu ay</button>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card">
+      <div class="card-head"><h2>Günlük maliyet — son 30 gün</h2><div class="legend" id="cost-legend"></div></div>
+      <div class="chart" id="cost-chart"></div>
+      <details class="table-view"><summary>Tablo olarak göster</summary><div id="cost-table"></div></details>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="card-head"><h2>Kullanıcıya göre maliyet — son 30 gün</h2></div>
+        <div id="user-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Cevap seviyesine göre soru sayısı — son 30 gün</h2></div>
+        <div id="tier-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= traces ================= -->
+  <section id="tab-istekler" class="tab-body" hidden>
+    <div class="filters">
+      <select id="t-user"><option value="">Tüm kullanıcılar</option></select>
+      <select id="t-tier"><option value="">Tüm seviyeler</option><option value="hizli">Hızlı</option><option value="dengeli">Dengeli</option>
+        <option value="derin">Derin</option><option value="onbellek">Önbellek</option><option value="analiz">Analiz</option></select>
+      <select id="t-status"><option value="">Tüm durumlar</option><option value="ok">Başarılı</option><option value="error">Hatalı</option></select>
+      <select id="t-days"><option value="0">Tüm zamanlar</option><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
+      <input id="t-q" type="search" placeholder="Soru veya hata metninde ara…">
+      <span id="t-count" class="muted small"></span>
+    </div>
+    <div class="card flush"><table class="grid"><thead><tr>
+      <th>#</th><th>Zaman</th><th>Kullanıcı</th><th>Soru</th><th>Seviye / model</th><th class="num">Süre</th><th class="num">Token (girdi / önbellek / çıktı)</th><th class="num">Maliyet</th><th>Durum</th>
+    </tr></thead><tbody id="t-rows"></tbody></table></div>
+    <div class="pager"><button id="t-prev">← Önceki</button><button id="t-next">Sonraki →</button></div>
+    <div id="t-detail"></div>
+  </section>
+
+  <!-- ================= access log ================= -->
+  <section id="tab-erisim" class="tab-body" hidden>
+    <div class="filters">
+      <select id="a-user"><option value="">Tüm kullanıcılar</option></select>
+      <select id="a-event"><option value="">Tüm olaylar</option></select>
+      <select id="a-days"><option value="0">Tüm zamanlar</option><option value="1">Son 24 saat</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
+      <input id="a-q" type="search" placeholder="Ayrıntı, IP veya tarayıcıda ara…">
+      <span id="a-count" class="muted small"></span>
+    </div>
+    <div class="card flush"><table class="grid"><thead><tr>
+      <th>Zaman</th><th>Kullanıcı</th><th>Olay</th><th>Ayrıntı</th><th>IP adresi</th><th>Cihaz / tarayıcı</th>
+    </tr></thead><tbody id="a-rows"></tbody></table></div>
+    <div class="pager"><button id="a-prev">← Önceki</button><button id="a-next">Sonraki →</button></div>
+  </section>
+
+  <!-- ================= system ================= -->
+  <section id="tab-sistem" class="tab-body" hidden>
+    <div id="system"></div>
+  </section>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="/static/izleme.js"></script>
+</body>
+</html>

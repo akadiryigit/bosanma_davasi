@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dava Asistanı</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@14/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="brand">⚖️ Dava Asistanı</div>
+    <nav class="views">
+      <button data-view="sohbet" class="view-btn">💬 Sohbet</button>
+      <button data-view="belgeler" class="view-btn">📁 Belgeler ve deliller</button>
+      <button data-view="yazisma" class="view-btn">✉️ Avukatla yazışma <span id="mail-badge" class="count" hidden></span></button>
+    </nav>
+    <button id="new-chat" class="primary">＋ Yeni sohbet</button>
+    <nav id="conversations"></nav>
+    <div class="sidebar-footer">
+      <button id="show-guide">📘 Delil rehberi</button>
+      <a id="monitoring-link" href="/izleme" hidden><button style="width:100%;text-align:left">📈 İzleme ve maliyet</button></a>
+      <div class="user-row"><button id="user-name" class="link" data-view="profil" title="Profilim ve verilerim"></button>
+        <form method="post" action="/cikis"><button class="link">Çıkış</button></form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= chat ================= -->
+  <main id="view-sohbet" class="view">
+    <header class="view-title" id="chat-title">Yeni sohbet</header>
+    <section id="messages">
+      <div class="welcome" id="welcome">
+        <h1>Merhaba 👋</h1>
+        <p>Bakırköy 9. Aile Mahkemesi 2026/570 E. ve Gölcük 2. Aile Mahkemesi 2026/494 E. dosyalarındaki
+           tüm WhatsApp yazışmaları, dilekçeler ve deliller hakkında soru sorabilirsiniz.
+           Cevaplardaki <span class="cite sample">kaynak</span> etiketlerine tıklayarak asıl kaydı sağ panelde açabilirsiniz.</p>
+        <div class="suggestions">
+          <button>Karşı tarafın ikinci cevap dilekçesindeki iddiaları delillerle karşılaştır.</button>
+          <button>Ayrı yatma konusunda lehe ve aleyhe tüm mesajları listele.</button>
+          <button>31.08.2026 sesli aramasından önceki ve sonraki yazışmaları özetle.</button>
+          <button>Açık kalan noktalar ve temin edilmesi gereken deliller neler?</button>
+        </div>
+      </div>
+    </section>
+    <form id="composer">
+      <div id="attachments"></div>
+      <div class="composer-row">
+        <label class="attach" title="PDF veya fotoğraf ekle">📎<input type="file" id="file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,.txt" hidden></label>
+        <textarea id="input" rows="1" placeholder="Sorunuzu yazın veya bir dilekçe yükleyin…"></textarea>
+        <select id="mode" title="Cevap seviyesi">
+          <option value="otomatik">Otomatik</option>
+          <option value="hizli">Hızlı</option>
+          <option value="dengeli">Dengeli</option>
+          <option value="derin">Derin</option>
+        </select>
+        <button id="send" class="primary" type="submit">Gönder</button>
+      </div>
+      <div class="hint">Yapay zekâ hata yapabilir; önemli her bilgiyi kaynağından kontrol edin.</div>
+    </form>
+  </main>
+
+  <!-- ================= documents ================= -->
+  <main id="view-belgeler" class="view" hidden>
+    <header class="view-title">Belgeler ve deliller <small id="docs-count"></small></header>
+    <div class="docs">
+      <nav id="folder-tree" class="tree"></nav>
+      <section class="docs-main">
+        <div class="toolbar">
+          <span id="folder-path" class="crumb"></span>
+          <input id="doc-search" type="search" placeholder="Bu klasörde ara (ad, açıklama)…">
+          <select id="doc-kind" title="Tür">
+            <option value="">Tüm türler</option>
+            <option value="pdf">PDF</option>
+            <option value="image">Fotoğraf</option>
+            <option value="video">Video</option>
+            <option value="audio">Ses</option>
+            <option value="sheet">Tablo</option>
+            <option value="docx">Word</option>
+            <option value="text">Metin</option>
+          </select>
+          <select id="doc-sort" title="Sırala">
+            <option value="name">Ada göre (A–Z)</option>
+            <option value="date-desc">Dosya tarihi (yeni → eski)</option>
+            <option value="date-asc">Dosya tarihi (eski → yeni)</option>
+            <option value="added-desc">Eklenme tarihi (yeni → eski)</option>
+            <option value="kind">Türe göre</option>
+            <option value="size-desc">Boyuta göre (büyük → küçük)</option>
+          </select>
+          <label class="check"><input type="checkbox" id="doc-sub" checked> Alt klasörler</label>
+          <button id="upload-open" class="primary">⬆️ Dosya yükle</button>
+        </div>
+        <form id="upload-box" class="upload-box" hidden>
+          <label>Klasör <input id="upload-folder" list="folder-options" required></label>
+          <datalist id="folder-options"></datalist>
+          <label>Not (isteğe bağlı) <input id="upload-note" placeholder="ör. Avukatın istediği Eylül bordrosu"></label>
+          <label>Dosyalar <input id="upload-files" type="file" multiple required></label>
+          <div class="row"><button class="primary" type="submit">Yükle</button><button type="button" id="upload-cancel">Vazgeç</button>
+            <span id="upload-status" class="muted"></span></div>
+          <small class="muted">Videolar (MP4, MOV, MKV) yüklendikten sonra tarayıcıda izlenebilir. Klasör yalnızca "drive/…" veya "yuklemeler/…" altında olabilir; yeni bir ad yazarsanız klasör oluşturulur.</small>
+        </form>
+        <table class="doc-table"><thead><tr><th></th><th>Ad</th><th>Tür</th><th>Tarih</th><th>Boyut</th><th>No</th></tr></thead>
+          <tbody id="doc-rows"></tbody></table>
+        <div id="doc-empty" class="muted" hidden>Bu klasörde gösterilecek dosya yok.</div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= correspondence ================= -->
+  <main id="view-yazisma" class="view" hidden>
+    <header class="view-title">Avukatla yazışma
+      <span class="spacer"></span>
+      <select id="mail-filter"><option value="">Tümü</option><option value="talep">Yalnızca talepler</option><option value="acik">Açık talepler</option></select>
+      <span id="wa-buttons"></span>
+    </header>
+    <section id="letters"></section>
+    <form id="mail-composer">
+      <div id="reply-info" class="reply-info" hidden></div>
+      <div id="mail-attachments"></div>
+      <div class="composer-row">
+        <label class="attach" title="Dosya ekle">📎<input type="file" id="mail-files" multiple hidden></label>
+        <textarea id="mail-input" rows="2" placeholder="Mesajınızı yazın. Belge/bilgi istiyorsanız türü “Talep” seçin…"></textarea>
+        <select id="mail-kind"><option value="mesaj">Mesaj</option><option value="talep">Talep</option></select>
+        <button class="primary" type="submit">Gönder</button>
+      </div>
+      <div class="hint">Paylaşılan her dosya otomatik olarak “Avukat yazışması” klasörüne delil olarak kaydedilir ve asistan tarafından aranabilir.</div>
+    </form>
+  </main>
+
+  <!-- ================= own profile ================= -->
+  <main id="view-profil" class="view" hidden>
+    <header class="view-title">Profilim <small id="profile-login"></small></header>
+    <section class="profile">
+      <form id="profile-form" class="card" novalidate>
+        <h3>Kişisel bilgiler</h3>
+        <p class="muted small">Bu bilgileri yalnızca uygulamayı kullanan kişiler görür. Görünen ad sohbetlerde ve yazışmalarda adınızın yerine gösterilir.</p>
+        <label>Görünen ad<input name="display_name" maxlength="60" placeholder="ör. Avukat Hilal"><span class="err" data-err="display_name"></span></label>
+        <label>Unvan / rol<input name="title" maxlength="40" placeholder="ör. Avukat, Müvekkil"><span class="err" data-err="title"></span></label>
+        <label>WhatsApp numarası<input name="phone" inputmode="tel" placeholder="+90 5xx xxx xx xx">
+          <span class="hint">Yeni yazışma olduğunda diğer taraf size bu numaradan WhatsApp ile haber verebilir. Boş bırakırsanız WhatsApp düğmesi sizin için gösterilmez.</span>
+          <span class="err" data-err="phone"></span></label>
+        <label>E-posta<input name="email" type="email" maxlength="120" placeholder="isteğe bağlı"><span class="err" data-err="email"></span></label>
+        <div class="row"><button class="primary" type="submit">Kaydet</button><span id="profile-status" class="muted small" role="status"></span></div>
+      </form>
+
+      <form id="password-form" class="card" novalidate>
+        <h3>Şifre değiştir</h3>
+        <label>Mevcut şifre<input name="current" type="password" autocomplete="current-password" required></label>
+        <label>Yeni şifre<input name="new" type="password" autocomplete="new-password" minlength="12" required>
+          <span class="hint">En az 12 karakter.</span></label>
+        <label>Yeni şifre (tekrar)<input name="repeat" type="password" autocomplete="new-password" required></label>
+        <div class="row"><button class="primary" type="submit">Şifreyi değiştir</button><span id="password-status" class="muted small" role="status"></span></div>
+      </form>
+
+      <div class="card wide">
+        <h3>Hakkımda kayıtlı veriler</h3>
+        <p class="muted small">Sistem güvenlik için girişleri, açılan dosyaları ve yüklemeleri kaydeder. Aşağıda sizinle ilgili son kayıtları görebilirsiniz.</p>
+        <div id="my-counts" class="counts"></div>
+        <div class="table-wrap"><table id="my-activity"><thead><tr><th>Zaman (UTC)</th><th>Olay</th><th>Ayrıntı</th><th>IP</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="panel" hidden>
+    <header><button id="panel-back" class="link" hidden title="Geri">← Geri</button><span id="panel-title"></span>
+      <button id="panel-close" class="link" title="Kapat">✕</button></header>
+    <div id="panel-body"></div>
+  </aside>
+
+  <script src="/static/citations.js"></script>
+  <script src="/static/docs.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

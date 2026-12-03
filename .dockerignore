@@ -1,0 +1,8 @@
+# Keep case data and secrets out of the image; veri/ is mounted at runtime
+veri/
+.env
+.venv/
+.git/
+.vscode/
+tests/
+**/__pycache__/

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Giriş — Dava Asistanı</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="login">
+  <form method="post" action="/giris" class="login-box">
+    <h1>⚖️ Dava Asistanı</h1>
+    <p>Bu sayfa yalnızca yetkili kişilerin kullanımı içindir.</p>
+    <p id="error" class="error" hidden>Kullanıcı adı veya şifre hatalı.</p>
+    <label>Kullanıcı adı<input name="name" autocomplete="username" required autofocus></label>
+    <label>Şifre<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Giriş yap</button>
+  </form>
+  <script>
+    if (new URLSearchParams(location.search).has("hata")) document.getElementById("error").hidden = false;
+  </script>
+</body>
+</html>

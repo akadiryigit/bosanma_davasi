@@ -1,0 +1,14 @@
+# Case data never goes to git: evidence, chat export, database, uploads
+veri/
+*.db
+*.db-*
+
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# Editor settings are machine-specific
+.vscode/
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,28 @@
+[project]
+name = "dava-asistani"
+version = "0.1.0"
+description = "Bosanma davasi icin avukata ozel, delillere dayali Claude asistani"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "itsdangerous>=2.2",
+    "pypdf>=5.0",
+    "pillow>=10.4",
+    "openpyxl>=3.1",
+    "python-docx>=1.1",
+    "fastembed>=0.9.1",
+    "pillow-heif>=1.8.1",
+    "openai>=3.40.0",
+    "imageio-ffmpeg>=0.6.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "playwright>=1.64.1",
+    "pytest>=9.1.1",
+]
